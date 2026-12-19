@@ -7,5 +7,6 @@ edition = "2024"
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 clap_complete_command = "0.6"
+indicatif = "0.18"
 jiff = "1"
 rusqlite = { version = "0.44", features = ["bundled"] }

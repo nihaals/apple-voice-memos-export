@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
-    time::Duration,
+    time::{Duration, SystemTime},
 };
 
 use anyhow::{Context, Result, bail};
@@ -42,12 +42,24 @@ const EXPECTED_CLOUD_RECORDING_COLUMNS: &[(&str, &str)] = &[
     ("ZMTAUDIOFUTURE", "BLOB"),
 ];
 
+#[allow(dead_code)]
 #[derive(Debug)]
 pub struct VoiceMemo {
     pub name: String,
     pub path: PathBuf,
     pub recording_started_at: jiff::Timestamp,
     pub duration: Duration,
+}
+
+impl VoiceMemo {
+    pub fn recording_started_at_system_time(&self) -> Result<SystemTime> {
+        SystemTime::try_from(self.recording_started_at).with_context(|| {
+            format!(
+                "Recording {} started at {}, which cannot be represented as a SystemTime",
+                self.name, self.recording_started_at,
+            )
+        })
+    }
 }
 
 pub fn get_voice_memos() -> Result<Vec<VoiceMemo>> {
