@@ -1,0 +1,11 @@
+[package]
+name = "apple-voice-memos-export"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+clap_complete_command = "0.6"
+jiff = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
