@@ -1,8 +1,8 @@
 mod voice_memos;
 
-use std::{os::macos::fs::FileTimesExt, path::PathBuf, time::Duration};
+use std::{collections::HashSet, os::macos::fs::FileTimesExt, path::PathBuf, time::Duration};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use clap::{CommandFactory, Parser, Subcommand};
 
 #[derive(Parser)]
@@ -31,6 +31,18 @@ enum Commands {
     },
 }
 
+fn validate_unique_names(voice_memos: &[voice_memos::VoiceMemo]) -> Result<()> {
+    let mut seen_names = HashSet::new();
+    for voice_memo in voice_memos {
+        ensure!(
+            seen_names.insert(voice_memo.name.as_str()),
+            "multiple voice memos have the same name {}",
+            voice_memo.name,
+        );
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
 
@@ -44,6 +56,8 @@ fn main() -> Result<()> {
         Commands::Export { output } => {
             let voice_memos =
                 voice_memos::get_voice_memos().context("Failed to get voice memos")?;
+
+            validate_unique_names(&voice_memos)?;
 
             std::fs::create_dir_all(&output).with_context(|| {
                 format!("Failed to create output directory {}", output.display())
